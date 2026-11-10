@@ -292,6 +292,7 @@ const linkify = s => escHtml(s).replace(/(https?:\/\/[^\s]+)/g, (match, url) => 
   const label = isGoogleMaps ? '📍 In Google Maps öffnen' : url;
   return `<a href="${url}" target="_blank" rel="noopener noreferrer" style="color:#0A2540;font-weight:600;text-decoration:underline;display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom">${label}</a>`;
 });
+const boldify = s => linkify(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
 // Eigenständige Link-Erkennung nur für Chat-Nachrichtentext (bewusst getrennt von linkify(), damit Standort-/Notiz-Rendering unangetastet bleibt)
 const linkifyChatText = s => escHtml(s).replace(/(\bhttps?:\/\/[^\s<]+)|(\bwww\.[^\s<]+)/gi, match => {
   const href = /^https?:\/\//i.test(match) ? match : 'https://' + match;
@@ -1456,7 +1457,7 @@ function renderHome() {
       rsvpRow = `<div id="grsvp-${ev.id}" style="padding:10px 12px 12px">${statusBadge}${avatarRow}</div>`;
     }
 
-    const notesHtml = isT && ev.notes ? `<div style="padding:8px 14px 10px;font-size:13px;color:#6B7280;font-style:italic;line-height:1.5;word-break:break-word">${linkify(ev.notes)}</div>` : !isT && ev.notes ? `<div style="padding:8px 14px 10px;font-size:13px;color:#6B7280;line-height:1.5;word-break:break-word">${linkify(ev.notes)}</div>` : '';
+    const notesHtml = isT && ev.notes ? `<div style="padding:8px 14px 10px;font-size:13px;color:#6B7280;font-style:italic;line-height:1.5;word-break:break-word">${boldify(ev.notes)}</div>` : !isT && ev.notes ? `<div style="padding:8px 14px 10px;font-size:13px;color:#6B7280;line-height:1.5;word-break:break-word">${boldify(ev.notes)}</div>` : '';
 
     html += `<div id="evcard-${ev.id}" style="background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.07);border:1px solid #E5E7EB;margin-bottom:12px">
       <div style="background:${headerBg};padding:13px 16px;display:flex;align-items:center;gap:12px">
@@ -1655,7 +1656,7 @@ function _oldSlider_noop() { if(false) { [].forEach(t => {
               <i class="fas fa-calendar-plus"></i>
             </button>
           </div>
-          ${t.notes ? `<div style="font-size:11px;color:rgba(255,255,255,.55);font-style:italic;margin-bottom:6px;word-break:break-word;overflow-wrap:break-word">${linkify(t.notes)}</div>` : ''}
+          ${t.notes ? `<div style="font-size:11px;color:rgba(255,255,255,.55);font-style:italic;margin-bottom:6px;word-break:break-word;overflow-wrap:break-word">${boldify(t.notes)}</div>` : ''}
           ${rsvpSection}
         </div>
       </div>`;
@@ -1737,7 +1738,7 @@ function _oldSlider_noop() { if(false) { [].forEach(t => {
               <div style="font-size:12px;color:#fff;margin-top:4px;font-weight:700">
                 <i class="fas fa-clock" style="opacity:.8;margin-right:3px"></i>Treffpunkt: ${g.time||'?'}
                 ${g.location ? ` · <i class="fas fa-location-dot" style="opacity:.8;margin-right:3px"></i>${escHtml(g.location)}` : ''}
-                ${g.notes ? `<div style="margin-top:4px;font-size:12px;font-weight:400;opacity:.9"><i class="fas fa-circle-info" style="margin-right:3px"></i>${linkify(g.notes)}</div>` : ''}
+                ${g.notes ? `<div style="margin-top:4px;font-size:12px;font-weight:400;opacity:.9"><i class="fas fa-circle-info" style="margin-right:3px"></i>${boldify(g.notes)}</div>` : ''}
               </div>
             </div>
             <button onclick="event.stopPropagation();calBtn(this)" data-title="FC Niksar -${(g.opponent||'').replace(/"/g,'')}" data-date="${g.date||''}" data-time="${g.time||''}" data-loc="${(g.location||'').replace(/"/g,'')}" data-dur="120" style="background:rgba(255,255,255,.15);border:1.5px solid rgba(255,255,255,.3);border-radius:8px;padding:6px 8px;font-size:11px;color:#fff;cursor:pointer;white-space:nowrap;flex-shrink:0">
@@ -5024,7 +5025,8 @@ function openTrainingEditForm(id, scope) {
       </div>
     </div>
     <input id="etLocation" class="input-field" placeholder="Ort" value="${escHtml(t.location||'')}" style="margin-bottom:10px">
-    <textarea id="etNotes" class="input-field" placeholder="Hinweise (optional)" rows="2" style="margin-bottom:16px;resize:none">${escHtml(t.notes||'')}</textarea>
+    <textarea id="etNotes" class="input-field" placeholder="Hinweise (optional)" rows="2" style="margin-bottom:4px;resize:none">${escHtml(t.notes||'')}</textarea>
+    <div style="font-size:11px;color:#9CA3AF;margin-bottom:16px">Tipp: <b>**Text**</b> = fett</div>
     <button class="btn-primary" onclick="saveTrainingEdit('${id}','${scope}')">Änderungen speichern</button>`);
 }
 
@@ -5101,7 +5103,8 @@ function addTrainingModal() {
     <div style="font-size:12px;color:#6B7280;margin-bottom:4px;font-weight:600">Ort</div>
     <input id="tLocation" class="input-field" placeholder="z.B. Sportplatz Nord" style="margin-bottom:10px">
     <div style="font-size:12px;color:#6B7280;margin-bottom:4px;font-weight:600">Hinweise (optional)</div>
-    <textarea id="tNotes" class="input-field" placeholder="" rows="2" style="margin-bottom:16px;resize:none"></textarea>
+    <textarea id="tNotes" class="input-field" placeholder="" rows="2" style="margin-bottom:4px;resize:none"></textarea>
+    <div style="font-size:11px;color:#9CA3AF;margin-bottom:16px">Tipp: <b>**Text**</b> = fett</div>
     <button class="btn-primary" onclick="saveTraining()">Training speichern</button>`);
 }
 
@@ -5431,7 +5434,8 @@ function addGameModal(editId) {
     <div style="font-size:12px;color:#6B7280;margin-bottom:4px;font-weight:600">Ort</div>
     <input id="gLoc" class="input-field" placeholder="z.B. Sportplatz Nord" value="${g ? escHtml(g.location||'') : ''}" style="margin-bottom:10px">
     <div style="font-size:12px;color:#6B7280;margin-bottom:4px;font-weight:600">Hinweise (optional)</div>
-    <textarea id="gNotes" class="input-field" placeholder="" rows="2" style="margin-bottom:16px;resize:none">${g ? escHtml(g.notes||'') : ''}</textarea>
+    <textarea id="gNotes" class="input-field" placeholder="" rows="2" style="margin-bottom:4px;resize:none">${g ? escHtml(g.notes||'') : ''}</textarea>
+    <div style="font-size:11px;color:#9CA3AF;margin-bottom:16px">Tipp: <b>**Text**</b> = fett</div>
     <button class="btn-primary" onclick="saveGame('${editId||''}')">${g ? 'Änderungen speichern' : 'Spiel speichern'}</button>`);
 }
 
