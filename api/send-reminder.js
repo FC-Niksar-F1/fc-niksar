@@ -241,10 +241,11 @@ module.exports = async function handler(req, res) {
     }
 
     // ──────────────────────────────────────────────
-    // 4. GEBURTSTAG: Täglich um 09:00 Uhr → an ALLE Abonnenten
+    // 4. GEBURTSTAG: Täglich morgens → an ALLE Abonnenten
     // ──────────────────────────────────────────────
     const hour09 = new Date().toLocaleString('de-DE', { timeZone: 'Europe/Berlin', hour: 'numeric', hour12: false });
-    if (parseInt(hour09) === 9 && playersData) {
+    // 8–9 Uhr MEZ (Winter, UTC+1) und MESZ (Sommer, UTC+2) abdecken
+    if (parseInt(hour09) >= 8 && parseInt(hour09) <= 9 && playersData) {
       const todayMMDD = todayStr.slice(5); // "06-10"
       const birthdays = [];
 

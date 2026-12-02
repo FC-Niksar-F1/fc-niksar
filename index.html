@@ -2716,6 +2716,11 @@ function appendNewChatMessages() {
   const myName = getChatName();
   const myReactions = JSON.parse(LS('myReactions') || '{}');
   const allMsgs = STATE.chat;
+  if (_lastRenderedChatCount > allMsgs.length) {
+    _lastRenderedChatCount = 0;
+    renderChat();
+    return;
+  }
   const newMsgs = allMsgs.slice(_lastRenderedChatCount);
   if (!newMsgs.length) return;
   const isFirstLoad = _lastRenderedChatCount === 0;
@@ -6416,9 +6421,9 @@ async function autoSetupPush() {
     let sub = await reg.pushManager.getSubscription();
 
     if (sub) {
-      // Subscription vorhanden → alle 20 Tage automatisch erneuern
+      // Subscription vorhanden → alle 7 Tage automatisch erneuern
       const lastRenew = parseInt(LS('pushRenewedAt') || '0');
-      const twentyDays = 20 * 24 * 60 * 60 * 1000;
+      const twentyDays = 7 * 24 * 60 * 60 * 1000;
       if (lastRenew && Date.now() - lastRenew > twentyDays) {
         // 20 Tage alt → still neue Subscription erstellen
         try {
